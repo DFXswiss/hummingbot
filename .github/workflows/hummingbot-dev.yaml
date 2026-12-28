@@ -5,6 +5,9 @@ on:
     branches: [develop]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   DOCKER_IMAGE: dfxswiss/hummingbot
   DOCKER_TAG: beta
@@ -35,18 +38,3 @@ jobs:
           tags: |
             ${{ env.DOCKER_IMAGE }}:${{ env.DOCKER_TAG }}
             ${{ env.DOCKER_IMAGE }}:${{ github.sha }}
-
-      - name: Notify server repo (image published)
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
-          DISPATCH_REPO: ${{ secrets.DISPATCH_REPO }}
-        run: |
-          if [ -z "$DISPATCH_REPO" ] || [ -z "$GH_TOKEN" ]; then
-            echo "::warning::DISPATCH_REPO or DISPATCH_TOKEN not configured — skipping deploy notification"
-            exit 0
-          fi
-          gh api "repos/$DISPATCH_REPO/dispatches" \
-            -f event_type=image-published \
-            -f "client_payload[image]=${{ env.DOCKER_IMAGE }}" \
-            -f "client_payload[sha]=${{ github.sha }}"
